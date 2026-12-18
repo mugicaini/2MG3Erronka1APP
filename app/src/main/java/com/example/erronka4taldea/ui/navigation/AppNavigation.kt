@@ -5,9 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import com.example.erronka4taldea.ui.bezeroak.BezeroakScreen
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.erronka4taldea.data.model.Erabiltzailea
 import com.example.erronka4taldea.data.model.Rolak
 import com.example.erronka4taldea.ui.biltegia.BiltegiaScreen
@@ -44,7 +47,27 @@ fun AppNavigation() {
         composable(Pantailak.MAHAIAK) {
             MahaiakScreen(
                 izena = erabiltzailea?.izena ?: "",
-                onSaioaItxi = { saioaItxi() }
+                onSaioaItxi = { saioaItxi() },
+                onMahaiaAukeratu = { mahaia ->
+                    navController.navigate(Pantailak.bezeroak(mahaia.id, mahaia.kapazitate_max))
+                }
+            )
+        }
+        composable(
+            route = Pantailak.BEZEROAK,
+            arguments = listOf(
+                navArgument("mahaiaId") { type = NavType.IntType },
+                navArgument("kapazitatea") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val mahaiaId = backStackEntry.arguments?.getInt("mahaiaId") ?: 0
+            val kapazitatea = backStackEntry.arguments?.getInt("kapazitatea") ?: 0
+
+            BezeroakScreen(
+                mahaiaId = mahaiaId,
+                kapazitatea = kapazitatea,
+                onAtzera = { navController.popBackStack() },
+                onBaieztatu = { kopurua -> }     // ← en el siguiente paso: guardar en la API
             )
         }
 
